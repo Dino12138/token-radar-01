@@ -69,6 +69,25 @@ function copyFiles(from: string, to: string): string[] {
   return copied;
 }
 
+/** The dashboard files the entry must ship: the page, its style, its board code and the comparison view. */
+const DASHBOARD_FILES = ['index.html', 'app.css', 'app.js', 'compare.js'];
+
+/** Refuse to build when a dashboard file is missing or empty, naming it: a half-copied page is worse than no page. */
+function requireDashboardFiles(dir: string): void {
+  for (const name of DASHBOARD_FILES) {
+    const path = join(dir, name);
+    if (!existsSync(path)) {
+      process.stderr.write(`token radar: dashboard/${name} is missing: the comparison view ships with the board\n`);
+      process.exit(2);
+    }
+    if (statSync(path).size === 0) {
+      process.stderr.write(`token radar: dashboard/${name} is empty: the comparison view ships with the board\n`);
+      process.exit(2);
+    }
+  }
+}
+
+requireDashboardFiles(join(here, 'dashboard'));
 copyFiles(join(here, 'dashboard'), join(out, 'dashboard'));
 const shots = copyFiles(join(here, 'screenshots'), join(out, 'screenshots'));
 if (shots.length < 3) {
